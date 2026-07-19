@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<!-- saved from url=(0226)file:///Users/ferdatanguner/Library/Application%20Support/Claude/local-agent-mode-sessions/97fd2856-3cb5-428e-a048-874c8b342a31/b8462c9e-c015-4e99-b63a-d82d16bbd4bd/local_c87aafa8-a95a-4968-981b-466de40f7bfa/outputs/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eToro — Amplitude Demo</title>
+<style>
+  :root{
+    /* eToro brand palette: signature malachite green (#13C636, confirmed via brand-asset
+       lookup) + dark navy ink for trust/finance tone. Swap --green if you have eToro's
+       exact brand-guide code on hand; the rest of the file references it by name. */
+    --green:#13C636;
+    --green-dark:#0FA82C;
+    --navy:#0E1B2C;
+    --navy-light:#16273D;
+    --ink:#0E1B2C;
+    --muted:#6B7686;
+    --bg:#F2F5F7;
+    --card:#FFFFFF;
+    --red:#D64545;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;min-height:100%;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#eef3f1,#e7eef5);
+    display:flex;align-items:flex-start;justify-content:center;
+    overflow-y:auto;
+  }
+  .stage{padding:24px 16px 32px;display:flex;flex-direction:column;align-items:center;gap:14px;transform-origin:top center;}
+  .stage-label{color:var(--muted);font-size:13px;letter-spacing:.04em;}
+
+  .phone{
+    width:375px;height:812px;
+    background:var(--bg);
+    border-radius:44px;
+    border:10px solid #0a0f16;
+    box-shadow:0 30px 60px rgba(14,27,44,.35), inset 0 0 0 2px rgba(255,255,255,.04);
+    overflow:hidden;position:relative;
+  }
+  .statusbar{
+    height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:13px;font-weight:600;color:var(--ink);
+    background:transparent;position:relative;z-index:5;
+  }
+  .notch{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:150px;height:26px;background:#0a0f16;border-radius:0 0 18px 18px;z-index:6;
+  }
+  .screen{
+    position:absolute;top:44px;left:0;right:0;bottom:70px;
+    overflow-y:auto;padding:20px;
+    opacity:0;pointer-events:none;transform:translateY(8px);
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .screen.active{opacity:1;pointer-events:auto;transform:translateY(0);}
+
+  .navbar{
+    position:absolute;left:0;right:0;bottom:0;height:70px;
+    background:var(--card);border-top:1px solid #e4e9ed;
+    display:flex;align-items:center;justify-content:space-around;
+    padding-bottom:8px;z-index:5;
+  }
+  .navitem{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:11px;cursor:pointer;}
+  .navitem.active{color:var(--navy);font-weight:700;}
+  .navdot{width:22px;height:22px;border-radius:7px;background:#e4e9ed;}
+  .navitem.active .navdot{background:var(--green);}
+
+  h1.title{font-size:24px;margin:6px 0 4px;color:var(--ink);}
+  p.subtitle{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 18px;}
+
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:14px;
+    font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s ease, opacity .1s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:var(--green);color:#fff;}
+  .btn-primary:hover{background:var(--green-dark);}
+  .btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--green);}
+  .btn-ghost{background:transparent;color:var(--muted);font-weight:600;}
+  .btn-navy{background:var(--navy);color:#fff;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .field input, .field select{
+    width:100%;padding:13px;border-radius:12px;border:1.5px solid #dde3e8;
+    font-size:14px;background:#fff;color:var(--ink);
+  }
+
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(14,27,44,.06);}
+  .chip{display:inline-block;padding:8px 14px;border-radius:20px;border:1.5px solid #dde3e8;font-size:13px;color:var(--ink);margin:4px 6px 4px 0;cursor:pointer;}
+  .chip.selected{background:#E6FBEA;border-color:var(--green);color:var(--green-dark);font-weight:700;}
+
+  .logo{font-size:32px;font-weight:800;color:var(--navy);}
+  .logo .dot{color:var(--green);}
+
+  .insight-card{background:linear-gradient(135deg,var(--navy),#1F3A5C);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px;}
+  .insight-card .num{font-size:30px;font-weight:800;}
+  .insight-card .lbl{font-size:13px;opacity:.9;margin-top:2px;}
+
+  .trader-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#fff;margin-bottom:10px;box-shadow:0 4px 14px rgba(14,27,44,.05);cursor:pointer;}
+  .trader-row .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),#0a8f27);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;}
+  .trader-row .meta{flex:1;}
+  .trader-row .name{font-weight:700;font-size:14px;color:var(--ink);}
+  .trader-row .stat{font-size:12px;color:var(--muted);}
+  .trader-row .stat b{color:var(--green-dark);}
+  .follow-btn{border:1.5px solid var(--green);background:#fff;color:var(--green-dark);font-weight:700;font-size:12px;padding:8px 14px;border-radius:16px;cursor:pointer;}
+  .follow-btn.following{background:var(--green);color:#fff;}
+
+  .asset-row{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;background:#fff;margin-bottom:10px;box-shadow:0 4px 14px rgba(14,27,44,.05);}
+  .asset-row .name{font-weight:700;font-size:14px;color:var(--ink);}
+  .asset-row .sub{font-size:12px;color:var(--muted);}
+  .watch-btn{border:1.5px solid #dde3e8;background:#fff;color:var(--navy);font-weight:700;font-size:12px;padding:8px 12px;border-radius:14px;cursor:pointer;}
+  .watch-btn.added{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+  .modal-backdrop{
+    position:absolute;inset:0;background:rgba(14,27,44,.5);z-index:20;
+    display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .modal-backdrop.active{opacity:1;pointer-events:auto;}
+  .modal{
+    background:#fff;width:100%;border-radius:24px 24px 0 0;padding:26px 22px 30px;
+    transform:translateY(100%);transition:transform .25s ease;
+  }
+  .modal-backdrop.active .modal{transform:translateY(0);}
+  .modal .badge{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.03em;}
+
+  .console{
+    margin-top:18px;width:375px;max-height:170px;overflow-y:auto;
+    background:#0a0f16;color:#7CF29A;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11px;border-radius:12px;padding:12px 14px;line-height:1.6;
+  }
+  .console .row{color:#e2e6ea;}
+  .console .row b{color:#7CF29A;}
+
+  .home-indicator{
+    position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    width:126px;height:5px;border-radius:3px;background:rgba(14,27,44,.35);
+    z-index:15;cursor:pointer;transition:background .15s ease;
+  }
+  .home-indicator:hover{background:rgba(14,27,44,.6);}
+  .home-fab{
+    margin-top:2px;border:none;background:var(--card);color:var(--navy);
+    font-weight:700;font-size:12px;padding:8px 16px;border-radius:20px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(14,27,44,.12);display:flex;align-items:center;gap:6px;
+  }
+  .home-fab:active{transform:scale(.97);}
+
+  .demo-controls{
+    width:375px;background:var(--card);border-radius:14px;padding:14px 16px;
+    box-shadow:0 4px 18px rgba(14,27,44,.08);margin-top:4px;
+  }
+  .demo-controls-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin-bottom:10px;text-transform:uppercase;}
+  .demo-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .demo-row:last-child{margin-bottom:0;}
+  .demo-row .demo-q{font-size:13px;color:var(--ink);flex:1 1 auto;min-width:150px;}
+  .toggle-btn{
+    border:1.5px solid #dde3e8;background:#fff;color:var(--muted);font-weight:700;
+    font-size:12px;padding:7px 14px;border-radius:16px;cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+  .toggle-btn#err-no.active{background:var(--green);border-color:var(--green);}
+  .btn-sim{
+    flex:1 1 auto;border:none;border-radius:12px;padding:11px 10px;font-size:12px;font-weight:700;
+    cursor:pointer;color:#fff;
+  }
+  .btn-sim.rage{background:var(--red);}
+  .btn-sim.dead{background:#5b6472;}
+  .btn-sim:active{transform:scale(.97);}
+</style>
+<script src="./eToro — Amplitude Demo_files/2ada156b0b9361ae82339005373a4569.async.js" async="" type="text/javascript"></script><script src="./eToro — Amplitude Demo_files/plugin-session-replay-browser-1.32.1-min.js.gz" integrity="sha384-hWmXGSUzyw8M7w4rJJlIFGzPeQ65AgJf1YvcH6h4TZPbl20L+aSsZmLLdaPw+J7m" crossorigin="anonymous"></script><script src="./eToro — Amplitude Demo_files/analytics-browser-2.42.4-min.js.gz" integrity="sha384-lKBFu+lrE+l3rHaNqttqd3e3ga1kwCKyeO1JiVVq2NlrrkHTdt8SobN3bqqLSKSw" crossorigin="anonymous"></script><script src="./eToro — Amplitude Demo_files/index.js" id="engagement-sdk-bundle" type="module"></script><style>#engagement-wrapper *,
+#engagement-wrapper *:before,
+#engagement-wrapper *:after,
+.engagement-card-portal-container *,
+.engagement-card-portal-container *:before,
+.engagement-card-portal-container *:after,
+.engagement-nudge-modal *,
+.engagement-nudge-modal *:before,
+.engagement-nudge-modal *:after,
+.engagement-nudge-modal-mock *,
+.engagement-nudge-modal-mock *:before,
+.engagement-nudge-modal-mock *:after {
+  box-sizing: border-box;
+}
+
+.engagement-modal > .rc-dialog > .rc-dialog-content {
+  background-color: transparent;
+}
+
+.rc-dialog.amplitude-engagement-modal-body {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.engagement-tooltip {
+  z-index: 2147483647 !important; /*make the tooltip the highest possible z index*/
+}
+
+/*** Hack: Hide this because it's less flexible (classnames can't be changes)
+    Instead we only show its children, by translating its children ***/
+.engagement-modal > .rc-dialog > .rc-dialog-content > .rc-dialog-header {
+  max-height: 0px !important;
+  padding: 0px !important;
+}
+
+.engagement-modal > .rc-dialog {
+  left: 0px;
+  transition: left 0.3s;
+}
+
+.engagement-modal > .rc-dialog > .rc-dialog-content > .rc-dialog-body {
+  position: relative !important;
+}
+
+/* TestMode inline engagement */
+.engagement-modal-inline.rc-dialog-wrap {
+  position: relative;
+  height: 100%;
+}
+
+[id^='engagement-toast-container'] {
+  inset: 16px;
+  @media (max-width: 400px) {
+    inset: 8px;
+  }
+}
+
+[id^='engagement-toast-responsive-inner-div'] {
+  @media (max-width: 400px) {
+    width: 100%;
+  }
+}
+
+[id^='engagement-container'] > div {
+  height: 100%;
+}
+
+#engagement-home > .rc-dialog-root {
+  height: 100%;
+}
+
+#engagement-wrapper .rc-header-guidance {
+  background: rgba(174, 177, 221, 1) !important;
+  filter: brightness(135%);
+  border-radius: 2px 2px 0px 0px !important;
+  border-bottom: 0px !important;
+  padding: 8px 30px 2px 30px !important;
+  margin: 0px 10px 0px 10px;
+  box-shadow: rgba(0, 0, 0, 0.15) 0px 3px 10px !important;
+  font-weight: 400;
+  text-align: center;
+}
+
+@keyframes fontbulger {
+  0% {
+    font-size: 10px;
+  }
+  30% {
+    font-size: 15px;
+  }
+  100% {
+    font-size: 12px;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: top left;
+  }
+  100% {
+    background-position: top right;
+  }
+}
+
+.engagement-category-collapse {
+  transform: scale(1, -1);
+  transition: 0.3s ease-in;
+  cursor: pointer;
+}
+
+.engagement-category-expand {
+  transition: 0.3s ease-in;
+  cursor: pointer;
+}
+
+/* Nudges - modal */
+
+.engagement-nudge-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2147483644 !important;
+}
+
+.engagement-nudge-modal-mock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0;
+  transition: margin-right cubic-bezier(0.78, 0.14, 0.15, 0.86) 0.3s;
+  z-index: 2147483644 !important;
+}
+
+/* Nudges - media */
+
+.engagement-help-doc-title::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 66.67%, gray 93.08%);
+  content: '';
+}
+
+/* Recorder */
+#engagement-recorder-mask {
+  background: transparent;
+}
+</style><style>/*** Guidance banner styling and animation ***/
+@keyframes example {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-30px);
+  }
+}
+
+.rc-header-guidance {
+  animation: example 0.5s;
+  animation-fill-mode: forwards;
+}
+
+/*** engagement entry animation ***/
+/*** We can't do exit animation because rc-dialog makes display: none ***/
+@keyframes onEntry {
+  0% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.engagement-opened {
+  animation: onEntry 0.1s;
+  animation-fill-mode: forwards;
+}
+
+@keyframes onSelect {
+  0% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(0px, 0px, -0.5px);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+}
+
+.engagement-selected {
+  animation: onSelect 0.4s;
+}
+
+@keyframes ScaleEntry {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.engagement-scale-entry-animation {
+  animation: ScaleEntry 0.3s;
+  animation-fill-mode: forwards;
+}
+
+@keyframes onEntry {
+  0% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.engagement-shortcut-tooltip {
+  opacity: 0;
+  animation: tagEntry 0.2s;
+  animation-delay: 0.5s;
+  animation-fill-mode: forwards;
+}
+
+@keyframes tagExit {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+.engagement-shortcut-tooltip-remove {
+  animation: tagExit 0.2s;
+  animation-fill-mode: forwards;
+}
+
+.engagement-shortcut-tooltip,
+.engagement-shortcut-tooltip-remove {
+  z-index: 99999999;
+  position: absolute;
+  padding: 8px 12px;
+  background-color: rgba(0, 0, 0, 0.8);
+  font-family: proxima-nova, sans-serif;
+  color: rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.engagement-shortcut-tooltip-tag {
+  margin-left: 10px;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: grey;
+}
+
+#engagement-launcher {
+  animation: 0.25s ease-out scaleIn;
+}
+
+@keyframes scaleIn {
+  0% {
+    transform: scale(0.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes growFromBottom {
+  0% {
+    transform: scale(1, 0.3);
+  }
+
+  100% {
+    transform: scale(1, 1);
+  }
+}
+</style><style>.rc-dialog {
+  position: relative;
+  width: auto;
+  margin: 10px;
+}
+.rc-dialog-wrap {
+  position: fixed;
+  overflow: auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1050;
+  -webkit-overflow-scrolling: touch;
+  outline: 0;
+}
+.rc-dialog-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: bold;
+}
+.rc-dialog-content {
+  position: relative;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 6px 6px;
+  background-clip: padding-box;
+}
+.rc-dialog-close {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  position: absolute;
+  right: 20px;
+  top: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  text-shadow: 0 1px 0 #fff;
+  filter: alpha(opacity=20);
+  opacity: 0.2;
+  text-decoration: none;
+}
+.rc-dialog-close:disabled {
+  pointer-events: none;
+}
+.rc-dialog-close-x:after {
+  content: '×';
+}
+.rc-dialog-close:hover {
+  opacity: 1;
+  filter: alpha(opacity=100);
+  text-decoration: none;
+}
+.rc-dialog-header {
+  padding: 13px 20px 14px 20px;
+  border-radius: 5px 5px 0 0;
+  background: #fff;
+  color: #666;
+  border-bottom: 1px solid #e9e9e9;
+}
+.rc-dialog-body {
+  padding: 20px;
+}
+.rc-dialog-footer {
+  border-top: 1px solid #e9e9e9;
+  padding: 10px 20px;
+  text-align: right;
+  border-radius: 0 0 5px 5px;
+}
+.rc-dialog-zoom-enter,
+.rc-dialog-zoom-appear {
+  opacity: 0;
+  animation-duration: 0.3s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.08, 0.82, 0.17, 1);
+  animation-play-state: paused;
+}
+.rc-dialog-zoom-leave {
+  animation-duration: 0.3s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.6, 0.04, 0.98, 0.34);
+  animation-play-state: paused;
+}
+.rc-dialog-zoom-enter.rc-dialog-zoom-enter-active,
+.rc-dialog-zoom-appear.rc-dialog-zoom-appear-active {
+  animation-name: rcDialogZoomIn;
+  animation-play-state: running;
+}
+.rc-dialog-zoom-leave.rc-dialog-zoom-leave-active {
+  animation-name: rcDialogZoomOut;
+  animation-play-state: running;
+}
+@keyframes rcDialogZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+}
+@keyframes rcDialogZoomOut {
+  0% {
+    transform: scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0, 0);
+  }
+}
+@media (min-width: 768px) {
+  .rc-dialog {
+    width: 600px;
+    margin: 30px auto;
+  }
+}
+.rc-dialog-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  background-color: #373737;
+  background-color: rgba(55, 55, 55, 0.6);
+  height: 100%;
+  filter: alpha(opacity=50);
+  z-index: 1050;
+}
+.rc-dialog-mask-hidden {
+  display: none;
+}
+.rc-dialog-fade-enter,
+.rc-dialog-fade-appear {
+  opacity: 0;
+  animation-duration: 0.3s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.55, 0.2);
+  animation-play-state: paused;
+}
+.rc-dialog-fade-leave {
+  animation-duration: 0.3s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.55, 0.2);
+  animation-play-state: paused;
+}
+.rc-dialog-fade-enter.rc-dialog-fade-enter-active,
+.rc-dialog-fade-appear.rc-dialog-fade-appear-active {
+  animation-name: rcDialogFadeIn;
+  animation-play-state: running;
+}
+.rc-dialog-fade-leave.rc-dialog-fade-leave-active {
+  animation-name: rcDialogFadeOut;
+  animation-play-state: running;
+}
+@keyframes rcDialogFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rcDialogFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style><style>/*
+ * Chrome for the hosted-survey renderer (SurveyRunner / StepView / SurveyEndState).
+ * Mirrors the classes in @gs/link-survey's index.css so the same components look identical
+ * whether they run in the standalone hosted app or the dashboard "hosted" preview.
+ *
+ * NOTE: this is a copy of the reusable subset of link-survey/src/index.css. If the two drift,
+ * hoist these rules into a single shared stylesheet both packages import. (POC scope: duplicated.)
+ */
+
+/* Full-bleed page layer. Sits inside the themed root so it can read theme vars; the page
+   background is the theme's secondary surface — a built-in offset of the card's primary
+   background (gray-on-white in light mode, the card lifts above it in dark). */
+.link-survey-page {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 2rem 0;
+  background: var(--background-secondary, #fafafa);
+}
+
+.link-survey-app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: var(--font-font-family, inherit);
+}
+
+/* Shared card chrome for every full-width state: the survey steps and the completion screen
+   all sit in the same card. */
+.survey-card {
+  background: var(--background-primary, #fff);
+  border-radius: 8px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Centered terminal states (completion / dismissal). */
+.survey-card--centered {
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.survey-end__icon {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Dismissed end state: muted outline glyph, distinct from the accent-filled completion mark. */
+.survey-end__icon--dismissed {
+  color: var(--content-secondary, #707070);
+}
+
+.step-view {
+  padding: 1.5rem;
+}
+
+/* Title + markdown body grouped like the nudge's title block: a tight 2px between them, with
+   the group separated from the inputs by the theme's standardized gap. */
+.step-view__header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--layout-gap);
+}
+
+.step-view__title {
+  margin: 0;
+  font-size: 1.125rem;
+  /* Match the themed body text below it; without this the title inherits body's static black
+     and goes unreadable on a dark themed background. */
+  color: var(--content-primary, #1a1a1a);
+}
+
+.step-view__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.step-view__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Counter sits on the left; the button group is pushed to the right (mirrors the SDK's classic
+   footer layout) and stays right-aligned even when no counter shows. */
+.step-view__step-counter {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #888;
+}
+
+/* Mirrors the SDK's classic action bar: the button group fills the width left of the counter
+   (flex: 1) and right-aligns its buttons. */
+.step-view__nav-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+</style></head>
+<body>
+
+<div class="stage" id="stage" style="transform: scale(0.599);">
+  <div class="stage-label">ETORO — AMPLITUDE INSTRUMENTED DEMO (mobile)</div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span id="clock">6:05</span><span>●●●●  Wi‑Fi  100%</span></div>
+    <div class="home-indicator" onclick="go(&#39;home&#39;)" title="Home"></div>
+
+    <!-- SPLASH -->
+    <div class="screen active" id="screen-splash">
+      <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+        <div class="logo">e<span class="dot">T</span>oro</div>
+        <p class="subtitle" style="margin-top:10px;">Invest, trade, and copy the world's top investors — all in one place.</p>
+        <button class="btn btn-primary" style="margin-top:24px;" onclick="go(&#39;signup&#39;)">Get Started</button>
+        <button class="btn btn-ghost" onclick="go(&#39;signup&#39;)">I already have an account</button>
+      </div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="screen" id="screen-signup">
+      <h1 class="title">Create your account</h1>
+      <p class="subtitle">Takes less than a minute.</p>
+      <div class="field"><label>EMAIL</label><input type="email" id="su-email" placeholder="you@example.com" value="demo.user@etoro.com"></div>
+      <div class="field"><label>PASSWORD</label><input type="password" id="su-pass" placeholder="••••••••" value="••••••••"></div>
+      <button class="btn btn-primary" onclick="handleSignup()">Sign Up</button>
+    </div>
+
+    <!-- ID VERIFICATION -->
+    <div class="screen" id="screen-verify">
+      <h1 class="title">Verify your identity</h1>
+      <p class="subtitle">Regulators require us to confirm who you are before you can fund your account.</p>
+      <div class="card">
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;">CHOOSE A DOCUMENT TYPE</label>
+        <span class="chip selected" data-doc="passport" onclick="selectChip(this,&#39;#screen-verify .chip&#39;)">Passport</span>
+        <span class="chip" data-doc="national_id" onclick="selectChip(this,&#39;#screen-verify .chip&#39;)">National ID</span>
+        <span class="chip" data-doc="drivers_license" onclick="selectChip(this,&#39;#screen-verify .chip&#39;)">Driver's License</span>
+        <div class="field" style="margin-top:14px;"><label>UPLOAD</label><input type="text" value="scan_0231.jpg (attached)" readonly=""></div>
+      </div>
+      <button class="btn btn-primary" onclick="handleVerificationSubmit()">Submit for Verification</button>
+    </div>
+
+    <!-- FUNDING -->
+    <div class="screen" id="screen-fund">
+      <h1 class="title">Fund your account</h1>
+      <p class="subtitle">Add a funding method to start investing.</p>
+      <div class="card">
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;">FUNDING METHOD</label>
+        <span class="chip selected" data-method="credit_debit_card" onclick="selectChip(this,&#39;#screen-fund .chip&#39;)">Credit/Debit Card</span>
+        <span class="chip" data-method="bank_transfer" onclick="selectChip(this,&#39;#screen-fund .chip&#39;)">Bank Transfer</span>
+        <span class="chip" data-method="paypal" onclick="selectChip(this,&#39;#screen-fund .chip&#39;)">PayPal</span>
+        <span class="chip" data-method="skrill" onclick="selectChip(this,&#39;#screen-fund .chip&#39;)">Skrill</span>
+        <div class="field" style="margin-top:14px;"><label>AMOUNT (USD)</label><input type="text" id="fund-amount" value="500"></div>
+      </div>
+      <button class="btn btn-primary" onclick="handleFunding()">Add Funds</button>
+      <button class="btn btn-ghost" onclick="go(&#39;home&#39;)">Skip for now</button>
+    </div>
+
+    <!-- HOME / PORTFOLIO -->
+    <div class="screen" id="screen-home">
+      <h1 class="title" style="font-size:22px;">Portfolio</h1>
+      <div class="insight-card">
+        <div class="num">$500.00</div>
+        <div class="lbl">Available balance</div>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">You have no open positions yet.</p>
+        <button class="btn btn-outline" onclick="go(&#39;discover&#39;)">Discover top investors to copy</button>
+      </div>
+      <div class="card">
+        <button class="btn btn-navy" onclick="go(&#39;trade&#39;)">Start Trading</button>
+      </div>
+    </div>
+
+    <!-- DISCOVER / COPY TRADING -->
+    <div class="screen" id="screen-discover">
+      <h1 class="title" style="font-size:22px;">Discover</h1>
+      <p class="subtitle">Follow and automatically copy top-performing investors.</p>
+      <div class="trader-row" onclick="viewTrader(&#39;JaneFX_Trades&#39;)">
+        <div class="avatar">JF</div>
+        <div class="meta"><div class="name">JaneFX_Trades</div><div class="stat">+38.2% (12mo) · <b>Risk 4/10</b> · 9,412 copiers</div></div>
+        <button class="follow-btn" onclick="followTrader(event,&#39;JaneFX_Trades&#39;,this)">Follow</button>
+      </div>
+      <div class="trader-row" onclick="viewTrader(&#39;CryptoCarlos&#39;)">
+        <div class="avatar">CC</div>
+        <div class="meta"><div class="name">CryptoCarlos</div><div class="stat">+61.7% (12mo) · <b>Risk 7/10</b> · 5,103 copiers</div></div>
+        <button class="follow-btn" onclick="followTrader(event,&#39;CryptoCarlos&#39;,this)">Follow</button>
+      </div>
+      <div class="trader-row" onclick="viewTrader(&#39;SteadyIndexSam&#39;)">
+        <div class="avatar">SS</div>
+        <div class="meta"><div class="name">SteadyIndexSam</div><div class="stat">+14.9% (12mo) · <b>Risk 2/10</b> · 21,880 copiers</div></div>
+        <button class="follow-btn" onclick="followTrader(event,&#39;SteadyIndexSam&#39;,this)">Follow</button>
+      </div>
+      <div class="trader-row" onclick="viewTrader(&#39;DividendDana&#39;)">
+        <div class="avatar">DD</div>
+        <div class="meta"><div class="name">DividendDana</div><div class="stat">+21.3% (12mo) · <b>Risk 3/10</b> · 8,247 copiers</div></div>
+        <button class="follow-btn" onclick="followTrader(event,&#39;DividendDana&#39;,this)">Follow</button>
+      </div>
+    </div>
+
+    <!-- TRADE -->
+    <div class="screen" id="screen-trade">
+      <h1 class="title" style="font-size:22px;">Trade</h1>
+      <div class="card">
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;">ASSET CLASS</label>
+        <span class="chip selected" data-asset="stocks" onclick="selectChip(this,&#39;#screen-trade .chip&#39;)">Stocks</span>
+        <span class="chip" data-asset="crypto" onclick="selectChip(this,&#39;#screen-trade .chip&#39;)">Crypto</span>
+        <span class="chip" data-asset="commodities" onclick="selectChip(this,&#39;#screen-trade .chip&#39;)">Commodities</span>
+        <span class="chip" data-asset="etfs" onclick="selectChip(this,&#39;#screen-trade .chip&#39;)">ETFs</span>
+        <div class="field" style="margin-top:14px;"><label>SEARCH</label><input type="text" id="asset-search" placeholder="e.g. Apple, Bitcoin, Gold..." value="Apple (AAPL)"></div>
+      </div>
+      <button class="btn btn-primary" onclick="handleAssetSearch()">Search</button>
+
+      <div class="card" id="asset-result-card" style="display:none;margin-top:14px;">
+        <div class="asset-row" style="box-shadow:none;padding:0;margin-bottom:12px;">
+          <div><div class="name" id="asset-result-name">Apple (AAPL)</div><div class="sub" id="asset-result-sub">Stocks · $192.44</div></div>
+        </div>
+        <button class="btn btn-navy" onclick="handleOpenOrderTicket()">Trade</button>
+      </div>
+    </div>
+
+    <!-- WATCHLIST -->
+    <div class="screen" id="screen-watchlist">
+      <h1 class="title" style="font-size:22px;">Watchlist</h1>
+      <div class="asset-row">
+        <div><div class="name">Apple (AAPL)</div><div class="sub">Stocks</div></div>
+        <button class="watch-btn" onclick="addWatchlist(event,&#39;Apple (AAPL)&#39;,&#39;stocks&#39;,this)">+ Add</button>
+      </div>
+      <div class="asset-row">
+        <div><div class="name">Bitcoin (BTC)</div><div class="sub">Crypto</div></div>
+        <button class="watch-btn" onclick="addWatchlist(event,&#39;Bitcoin (BTC)&#39;,&#39;crypto&#39;,this)">+ Add</button>
+      </div>
+      <div class="asset-row">
+        <div><div class="name">Gold</div><div class="sub">Commodities</div></div>
+        <button class="watch-btn" onclick="addWatchlist(event,&#39;Gold&#39;,&#39;commodities&#39;,this)">+ Add</button>
+      </div>
+      <div class="asset-row">
+        <div><div class="name">S&amp;P 500 ETF</div><div class="sub">ETFs</div></div>
+        <button class="watch-btn" onclick="addWatchlist(event,&#39;S&amp;P 500 ETF&#39;,&#39;etfs&#39;,this)">+ Add</button>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="navbar" id="navbar">
+      <div class="navitem active" data-screen="home" onclick="go(&#39;home&#39;)"><div class="navdot"></div>Portfolio</div>
+      <div class="navitem" data-screen="discover" onclick="go(&#39;discover&#39;)"><div class="navdot"></div>Discover</div>
+      <div class="navitem" data-screen="trade" onclick="go(&#39;trade&#39;)"><div class="navdot"></div>Trade</div>
+      <div class="navitem" data-screen="watchlist" onclick="go(&#39;watchlist&#39;)"><div class="navdot"></div>Watchlist</div>
+    </div>
+
+    <!-- VERIFICATION RESULT MODAL -->
+    <div class="modal-backdrop" id="verify-modal">
+      <div class="modal" style="text-align:center;">
+        <div class="badge" id="verify-badge">VERIFIED</div>
+        <h1 class="title" style="font-size:20px;" id="verify-title">You're verified!</h1>
+        <p class="subtitle" id="verify-msg">Your identity has been confirmed. You can now fund your account.</p>
+        <button class="btn btn-primary" id="verify-continue-btn" onclick="closeVerifyModal()">Continue</button>
+      </div>
+    </div>
+
+    <!-- FUNDED CONFIRMATION -->
+    <div class="modal-backdrop" id="funded-modal">
+      <div class="modal" style="text-align:center;">
+        <div class="badge">FUNDED</div>
+        <h1 class="title" style="font-size:20px;">Your account is funded 🎉</h1>
+        <p class="subtitle" id="funded-msg">$500.00 is now available to invest.</p>
+        <button class="btn btn-primary" onclick="closeFundedModal()">Go to Portfolio</button>
+      </div>
+    </div>
+
+    <!-- ORDER TICKET MODAL -->
+    <div class="modal-backdrop" id="order-ticket-modal">
+      <div class="modal">
+        <div class="badge">ORDER TICKET</div>
+        <h1 class="title" style="font-size:20px;" id="order-ticket-title">Buy Apple (AAPL)</h1>
+        <div class="field"><label>AMOUNT (USD)</label><input type="text" id="order-amount" value="100"></div>
+        <button class="btn btn-primary" onclick="handlePlaceOrder()">Place Order</button>
+        <button class="btn btn-ghost" onclick="closeOrderTicketModal()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- TRADE SUCCESS MODAL -->
+    <div class="modal-backdrop" id="trade-success-modal">
+      <div class="modal" style="text-align:center;">
+        <div class="badge">ORDER FILLED</div>
+        <h1 class="title" style="font-size:20px;">Trade executed</h1>
+        <p class="subtitle" id="trade-success-msg">Your order has gone through.</p>
+        <button class="btn btn-primary" onclick="closeTradeSuccessModal()">Done</button>
+      </div>
+    </div>
+
+    <!-- TRADE ERROR MODAL — friction story: a real Retry button (rage-click target) and a
+         real dead link (dead-click target) so Amplitude's native frustration-interaction
+         autocapture has genuine DOM elements to key off. -->
+    <div class="modal-backdrop" id="trade-error-modal">
+      <div class="modal" style="text-align:center;">
+        <div class="badge" style="background:var(--red);">ORDER FAILED</div>
+        <h1 class="title" style="font-size:20px;">We couldn't execute your trade</h1>
+        <p class="subtitle" id="trade-error-msg">Market conditions changed before your order could be filled. Please try again.</p>
+        <button class="btn btn-navy" id="trade-retry-btn" onclick="handleTradeRetry()">Try Again</button>
+        <!-- Intentionally non-functional: no track(), no navigation, no DOM change on click —
+             a genuine dead-click target, not a simulated one. -->
+        <button class="btn btn-ghost" id="trade-dead-el" style="opacity:.6;" onclick="return false;">Need help? Contact support</button>
+        <button class="btn btn-ghost" onclick="closeTradeErrorModal()">Cancel Order</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DEMO DIRECTOR PANEL — presenter-only controls, not part of the simulated customer app -->
+  <div class="demo-controls" id="demo-controls">
+    <div class="demo-controls-label">Demo director</div>
+    <div class="demo-row">
+      <span class="demo-q">Simulate a trade execution failure?</span>
+      <button class="toggle-btn" id="err-no" onclick="setTradeErrorSim(false)">No</button>
+      <button class="toggle-btn" id="err-yes" onclick="setTradeErrorSim(true)">Yes</button>
+    </div>
+    <div class="demo-row">
+      <button class="btn-sim rage" onclick="simulateRageClick()">😤 Simulate Rage Click</button>
+      <button class="btn-sim dead" onclick="simulateDeadClick()">💤 Simulate Dead Click</button>
+    </div>
+  </div>
+
+  <button class="home-fab" onclick="go(&#39;home&#39;)" title="Back to the main screen from anywhere">⌂ Home</button>
+
+  <div class="console" id="console">
+    <div class="row">Waiting for Amplitude SDKs to initialize…</div>
+  <div class="row"><b>[analytics-browser]</b> initialized · session replay + guides &amp; surveys attached · device_os=iOS</div><div class="row"><b>[experiment-js-client]</b> started · flags ready</div></div>
+</div>
+
+<!--
+=====================================================================================
+AMPLITUDE SDK INTEGRATION — eToro demo (mobile-styled web app)
+Init order matters. Both Session Replay and Guides & Surveys are "add-before-init"
+plugins: they auto-boot off of amplitude.init() itself, so BOTH must be registered
+via amplitude.add(...) before init() is called — neither has (or should get) a
+separate .init()/.boot() call of its own.
+  1) session replay plugin             -> amplitude.add(sessionReplay.plugin(...)) FIRST, so the
+                                           plugin is wired in before the SDK's session/deviceId
+                                           handshake happens (adding it after init causes a
+                                           deviceId mismatch between analytics events and replays)
+  2) engagement-browser (Guides & Surveys) -> amplitude.add(window.engagement.plugin()) — also
+                                           BEFORE init(), grouped with session replay above.
+  3) @amplitude/analytics-browser      -> amplitude.init(...) runs third, against the same instance,
+                                           after both plugins above are already registered
+  4) @amplitude/experiment-js-client   -> Experiment, initialized AFTER amplitude.init(...) has run,
+                                           wired to the same Amplitude instance
+API key is intentionally hardcoded per this project's demo-data convention (matches the
+same key used by etoro_data_gen.py so live UI events land in the same project/user
+graph as the bulk-generated historical dataset).
+=====================================================================================
+-->
+<script src="./eToro — Amplitude Demo_files/2ada156b0b9361ae82339005373a4569.js"></script>
+<script src="./eToro — Amplitude Demo_files/2ada156b0b9361ae82339005373a4569.engagement.js"></script>
+<script src="./eToro — Amplitude Demo_files/experiment.umd.js"></script>
+
+<script>
+const API_KEY = "2ada156b0b9361ae82339005373a4569";
+const DEVICE_OS = Math.random() < 0.55 ? "iOS" : "Android"; // mobile-only demo, matches data generator
+let experimentClient = null;
+
+// Same verification approval rates used by etoro_data_gen.py, so the live click-through
+// demo tells the same "document type predicts approval odds" story as the bulk dataset.
+const VERIFICATION_APPROVAL_RATE = { passport: 0.94, national_id: 0.88, drivers_license: 0.74 };
+
+function logLine(text){
+  const el = document.getElementById('console');
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = text;
+  el.appendChild(row);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---- 1) Analytics-browser + Session Replay + Guides & Surveys ----
+try {
+  if (window.sessionReplay) {
+    window.amplitude.add(window.sessionReplay.plugin({
+      sampleRate: 1,
+      // Financial/KYC privacy requirement: mask all text inputs and block sensitive
+      // elements (card fields, ID upload cards) by default rather than allow-listing.
+      privacyConfig: { blockSelector: ['input', '.card'] },
+    }));
+  }
+
+  if (window.engagement) {
+    window.amplitude.add(window.engagement.plugin());
+  }
+
+  window.amplitude.init(API_KEY, undefined, {
+    autocapture: { elementInteractions: false, frustrationInteractions: true },
+    defaultTracking: { sessions: true, pageViews: false, formInteractions: false, fileDownloads: false },
+  });
+
+  // Representative geography for the live demo, matching the generator's top-weighted
+  // country (United Kingdom, 20%) so click-through sessions land in the same cohort
+  // shape as the bulk-generated historical dataset.
+  window.amplitude.setUserProperties?.(new window.amplitude.Identify()
+    .set('device_os', DEVICE_OS)
+    .set('country', 'United Kingdom')
+    .set('city', 'London'));
+
+  logLine('<b>[analytics-browser]</b> initialized · session replay + guides &amp; surveys attached · device_os=' + DEVICE_OS);
+} catch (e) {
+  logLine('<b>[analytics-browser]</b> init error — ' + e.message);
+}
+
+// ---- 2) Experiment (@amplitude/experiment-js-client) ----
+try {
+  if (window.Experiment) {
+    experimentClient = window.Experiment.initializeWithAmplitudeAnalytics(API_KEY);
+    experimentClient.start().then(() => {
+      logLine('<b>[experiment-js-client]</b> started · flags ready');
+    });
+  } else {
+    logLine('<b>[experiment-js-client]</b> script tag present — client not yet exposed on window');
+  }
+} catch (e) {
+  logLine('<b>[experiment-js-client]</b> init error — ' + e.message);
+}
+
+// ---- Event tracking helper ----
+function track(eventType, props){
+  const eventProps = Object.assign({ device_os: DEVICE_OS, country: 'United Kingdom', city: 'London', source: 'app_ui' }, props || {});
+  try {
+    window.amplitude.track(eventType, eventProps);
+  } catch(e){ /* SDK not ready — no-op for demo purposes */ }
+  logLine('<b>track()</b> ' + eventType + ' <span style="color:#9aa4ad">' + JSON.stringify(eventProps) + '</span>');
+}
+
+// ---- Screen navigation ----
+let currentScreen = 'splash';
+let visitedHomeBefore = false;
+function go(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.navitem').forEach(n => n.classList.toggle('active', n.dataset.screen === name));
+  document.getElementById('navbar').style.display = ['splash','signup','verify','fund'].includes(name) ? 'none' : 'flex';
+  currentScreen = name;
+  if (name === 'home') {
+    if (visitedHomeBefore) track('App Opened');
+    track('Portfolio Viewed');
+    visitedHomeBefore = true;
+  }
+}
+
+function selectChip(el, groupSelector){
+  document.querySelectorAll(groupSelector).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ---- Sign up (identity lifecycle: anonymous device-only until Account Created) ----
+function handleSignup(){
+  const demoUserId = 'etoro_demo_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  try {
+    window.amplitude.setUserId(demoUserId);
+  } catch (e) { /* SDK not ready — no-op for demo purposes */ }
+  track('Account Created');
+  go('verify');
+}
+
+// ---- ID verification (Hidden Insight 1: approval odds vary a lot by document type) ----
+function handleVerificationSubmit(){
+  const selectedChip = document.querySelector('#screen-verify .chip.selected');
+  const docType = selectedChip ? selectedChip.dataset.doc : 'passport';
+  track('ID Document Submitted', { document_type: docType });
+
+  const approved = Math.random() < VERIFICATION_APPROVAL_RATE[docType];
+  const badge = document.getElementById('verify-badge');
+  const title = document.getElementById('verify-title');
+  const msg = document.getElementById('verify-msg');
+  const continueBtn = document.getElementById('verify-continue-btn');
+
+  if (approved) {
+    track('Verification Approved', { document_type: docType });
+    badge.textContent = 'VERIFIED';
+    badge.style.background = 'var(--green)';
+    title.textContent = "You're verified!";
+    msg.textContent = 'Your identity has been confirmed. You can now fund your account.';
+    continueBtn.textContent = 'Continue';
+    continueBtn.onclick = function(){ closeVerifyModal(true); };
+  } else {
+    track('Verification Rejected', { document_type: docType, reason: 'document_quality' });
+    badge.textContent = 'NEEDS REVIEW';
+    badge.style.background = 'var(--red)';
+    title.textContent = "We couldn't verify that document";
+    msg.textContent = 'The image quality was too low to confirm your identity. Please try a different document.';
+    continueBtn.textContent = 'Try Again';
+    continueBtn.onclick = function(){ closeVerifyModal(false); };
+  }
+  document.getElementById('verify-modal').classList.add('active');
+}
+function closeVerifyModal(approved){
+  document.getElementById('verify-modal').classList.remove('active');
+  go(approved ? 'fund' : 'verify');
+}
+
+// ---- Funding ----
+function handleFunding(){
+  const selectedChip = document.querySelector('#screen-fund .chip.selected');
+  const method = selectedChip ? selectedChip.dataset.method : 'credit_debit_card';
+  const amount = document.getElementById('fund-amount').value || '500';
+  track('Funding Method Added', { method: method });
+  setTimeout(() => {
+    track('Account Funded', { method: method, amount_usd: Number(amount) });
+    document.getElementById('funded-msg').textContent = '$' + Number(amount).toFixed(2) + ' is now available to invest.';
+    document.getElementById('funded-modal').classList.add('active');
+  }, 300);
+}
+function closeFundedModal(){
+  document.getElementById('funded-modal').classList.remove('active');
+  go('home');
+}
+
+// ---- Copy trading (Hidden Insight 2: follow-count predicts return likelihood) ----
+function viewTrader(name){
+  track('Trader Profile Viewed', { trader_name: name });
+}
+function followTrader(evt, name, btn){
+  evt.stopPropagation();
+  track('Trader Followed', { trader_name: name });
+  btn.textContent = 'Following';
+  btn.classList.add('following');
+}
+
+// ---- Trade: asset search -> order ticket -> execution ----
+let currentAssetClass = 'stocks';
+let currentAssetName = 'Apple (AAPL)';
+function handleAssetSearch(){
+  const selectedChip = document.querySelector('#screen-trade .chip.selected');
+  currentAssetClass = selectedChip ? selectedChip.dataset.asset : 'stocks';
+  const query = document.getElementById('asset-search').value || currentAssetName;
+  currentAssetName = query;
+  track('Asset Searched', { asset_class: currentAssetClass, query: query });
+  document.getElementById('asset-result-name').textContent = query;
+  document.getElementById('asset-result-sub').textContent = currentAssetClass.charAt(0).toUpperCase() + currentAssetClass.slice(1);
+  document.getElementById('asset-result-card').style.display = 'block';
+}
+function handleOpenOrderTicket(){
+  track('Order Ticket Opened', { asset_class: currentAssetClass });
+  document.getElementById('order-ticket-title').textContent = 'Buy ' + currentAssetName;
+  document.getElementById('order-ticket-modal').classList.add('active');
+}
+function closeOrderTicketModal(){
+  document.getElementById('order-ticket-modal').classList.remove('active');
+}
+function handlePlaceOrder(){
+  document.getElementById('order-ticket-modal').classList.remove('active');
+  setTimeout(() => {
+    // Story branch: "trade fails -> frustration -> retry" — toggle lives in the demo
+    // director panel. Hidden Insight 3: failure rate varies a lot by asset class
+    // (crypto highest, ETFs lowest) in the bulk-generated dataset.
+    if (simulateTradeError) {
+      track('Trade Execution Failed', { asset_class: currentAssetClass, reason: 'market_conditions_changed' });
+      track('Error Message Viewed', { message: 'market_conditions_changed', screen: 'trade_error_modal' });
+      document.getElementById('trade-error-modal').classList.add('active');
+    } else {
+      track('Trade Executed', { asset_class: currentAssetClass });
+      document.getElementById('trade-success-msg').textContent = 'Your order for ' + currentAssetName + ' has gone through.';
+      document.getElementById('trade-success-modal').classList.add('active');
+    }
+  }, 400);
+}
+function closeTradeSuccessModal(){
+  document.getElementById('trade-success-modal').classList.remove('active');
+  go('home');
+}
+
+// ---- Trade error / retry ----
+function handleTradeRetry(){
+  track('Retry Trade Button Clicked', { asset_class: currentAssetClass });
+  if (simulateTradeError) {
+    // Deliberately left failed + modal stays open: repeated real clicks on this same
+    // button are exactly what Amplitude's Rage Click detector is built to catch.
+    track('Trade Execution Failed', { asset_class: currentAssetClass, reason: 'market_conditions_changed' });
+    track('Error Message Viewed', { message: 'market_conditions_changed', screen: 'trade_error_modal' });
+  } else {
+    document.getElementById('trade-error-modal').classList.remove('active');
+    track('Trade Executed', { asset_class: currentAssetClass, recovered_from_error: true });
+    document.getElementById('trade-success-msg').textContent = 'Your order for ' + currentAssetName + ' has gone through.';
+    document.getElementById('trade-success-modal').classList.add('active');
+  }
+}
+function closeTradeErrorModal(){
+  document.getElementById('trade-error-modal').classList.remove('active');
+  go('trade');
+}
+
+// ---- Watchlist ----
+function addWatchlist(evt, assetName, assetClass, btn){
+  evt.stopPropagation();
+  track('Watchlist Item Added', { asset_name: assetName, asset_class: assetClass });
+  btn.textContent = 'Added';
+  btn.classList.add('added');
+}
+
+// ---- Demo director controls (presenter-only, not simulated end-user behavior) ----
+let simulateTradeError = false;
+function setTradeErrorSim(shouldError){
+  simulateTradeError = shouldError;
+  document.getElementById('err-yes').classList.toggle('active', shouldError);
+  document.getElementById('err-no').classList.toggle('active', !shouldError);
+  logLine('<b>[demo director]</b> trade failure simulation: ' + (shouldError ? 'ON' : 'OFF'));
+}
+
+function simulateRageClick(){
+  // Fires 5 real click events on the same on-screen button ~110ms apart (≈550ms total),
+  // satisfying Amplitude's Rage Click definition (4+ clicks on the same element within
+  // 50px, in under a second) — using a genuine DOM target rather than a fabricated event.
+  const errorModalOpen = document.getElementById('trade-error-modal').classList.contains('active');
+  const target = errorModalOpen
+    ? document.getElementById('trade-retry-btn')
+    : document.querySelector('.screen.active .btn-primary, .screen.active .btn-navy');
+  if (!target) { logLine('<b>[demo director]</b> rage click — no clickable target on this screen'); return; }
+  logLine('<b>[demo director]</b> simulating rage click on "' + target.textContent.trim() + '"');
+  let i = 0;
+  const burst = setInterval(() => {
+    target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    i++;
+    if (i >= 5) clearInterval(burst);
+  }, 110);
+}
+
+function simulateDeadClick(){
+  // Clicks the "Contact support" ghost button inside the trade error modal, which has no
+  // track() call, no navigation, and no DOM mutation — a genuine Dead Click target.
+  const modal = document.getElementById('trade-error-modal');
+  if (!modal.classList.contains('active')) {
+    logLine('<b>[demo director]</b> opening trade error modal to host the dead-click target');
+    modal.classList.add('active');
+  }
+  const deadEl = document.getElementById('trade-dead-el');
+  logLine('<b>[demo director]</b> simulating dead click on "' + deadEl.textContent.trim() + '"');
+  deadEl.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+}
+
+// live clock in the mock status bar
+function tickClock(){
+  const d = new Date();
+  let h = d.getHours() % 12; if (h===0) h = 12;
+  const m = d.getMinutes().toString().padStart(2,'0');
+  document.getElementById('clock').textContent = h + ':' + m;
+}
+tickClock(); setInterval(tickClock, 30000);
+
+// ---- Scale the whole phone stage to fit short viewports ----
+function fitToViewport(){
+  const stage = document.getElementById('stage');
+  stage.style.transform = 'scale(1)';
+  const naturalHeight = stage.getBoundingClientRect().height;
+  const availableHeight = window.innerHeight - 16;
+  let scale = Math.min(1, availableHeight / naturalHeight);
+  scale = Math.max(scale, 0.55); // below this, rely on page scroll instead of shrinking further
+  stage.style.transform = 'scale(' + scale.toFixed(3) + ')';
+}
+window.addEventListener('resize', fitToViewport);
+window.addEventListener('orientationchange', fitToViewport);
+fitToViewport();
+</script>
+
+
+<div id="engagement-wrapper" data-engagement="1"><div data-engagement-toplevel-styles="" hidden=""></div><div id="engagement-container" data-engagement="1" data-engagement-instance="$default"><div class="engagement-widget-ce80a7eb65-0" style="display: contents;"><div class="engagement-widget-ce80a7eb65-1" style="display: contents;"><div class="engagement-widget-ce80a7eb65-1" id="engagement-theme-root" dir="ltr"><div><div id="engagement-nudges-rc-tooltip-container"></div></div><div id="engagement-nudge-container" style="position: relative;"><div id="engagement-toast-container" style="position: fixed; pointer-events: none;"></div></div><div id="engagement-tooltip-container-portal"></div><div id="engagement-nudges-banner-sticky-container" style="width: 100%; top: 0px; left: 0px; position: fixed; pointer-events: none; height: 100%;"></div><div id="engagement-nudges-banner-inline-container-top" style="width: 100%; position: absolute; top: 0px; left: 0px; pointer-events: none;"></div><div id="engagement-nudges-banner-inline-container-bottom" style="width: 100%; position: relative; pointer-events: none;"></div></div></div></div></div></div></body></html>
